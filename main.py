@@ -21,9 +21,6 @@ app.add_middleware(
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 
-
-
-
 def get_db_connection():
     return mysql.connector.connect(
         host="localhost",
@@ -31,8 +28,6 @@ def get_db_connection():
         password="",   # replace with your real password
         database="foodchows"
     )
-
-
 
 
 def fetch_items_from_db():
@@ -73,7 +68,7 @@ def translate_item_core(item_name: str, target_language: str):
     completion = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[{"role": "user", "content": prompt}],
-        max_tokens=200
+        max_tokens=800   # ✅ changed from 200 → 800 to prevent truncation
     )
 
     raw_text = completion.choices[0].message.content
@@ -83,10 +78,6 @@ def translate_item_core(item_name: str, target_language: str):
         return json.loads(raw_text)
     except:
         return {"error": "Could not parse translation", "raw": raw_text}
-
-
-
-
 
 
 # =========================================================
@@ -117,7 +108,6 @@ def translate_item(request: TranslateRequest):
         "translations": results
     }
 
-    
 
 class SaveAllRequest(BaseModel):
     item_name: str
